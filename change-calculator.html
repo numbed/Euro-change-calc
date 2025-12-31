@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EUR/BGN Калкулатор за ресто</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 380px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 8px;
+            font-size: 22px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .exchange-rate {
+            background: #f0f4ff;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 12px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+        
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 45px 12px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .currency {
+            position: absolute;
+            right: 12px;
+            color: #999;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .price-reference {
+            font-size: 11px;
+            color: #999;
+            margin-top: 4px;
+            font-style: italic;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .button-group button {
+            flex: 1;
+            margin-top: 0;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%) !important;
+        }
+        
+        .reset-btn:hover {
+            box-shadow: 0 10px 25px rgba(127, 140, 141, 0.4) !important;
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 18px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result h2 {
+            color: #333;
+            font-size: 17px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        
+        .change-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 8px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .change-item:last-child {
+            margin-bottom: 0;
+            border-left-color: #764ba2;
+        }
+        
+        .change-label {
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .change-value {
+            color: #333;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 12px;
+            font-weight: 600;
+            font-size: 13px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <h1>💶 Калкулатор за ресто</h1>
+        <p class="subtitle">България - Преход към еврозоната</p>
+        
+        <div class="exchange-rate">
+            Фиксиран курс: 1 EUR = 1.95583 BGN
+        </div>
+        
+        <div class="input-group">
+            <label for="price">Цена за плащане</label>
+            <div class="input-wrapper">
+                <input type="number" id="price" placeholder="0.00" step="0.01" min="0" oninput="updatePriceReference()">
+                <span class="currency">EUR</span>
+            </div>
+            <div class="price-reference" id="priceReference"></div>
+        </div>
+        
+        <div class="input-group">
+            <label for="cashGiven">Дадени пари</label>
+            <div class="input-wrapper">
+                <input type="number" id="cashGiven" placeholder="0.00" step="0.01" min="0" oninput="updateCashReference()">
+                <span class="currency">BGN</span>
+            </div>
+            <div class="price-reference" id="cashReference"></div>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="calculateChange()">Изчисли ресто</button>
+            <button class="reset-btn" onclick="resetCalculator()">Изчисти</button>
+        </div>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="result" id="result">
+            <h2>Вашето ресто</h2>
+            <div class="change-item">
+                <span class="change-label">Ресто в EUR</span>
+                <span class="change-value" id="changeEUR">0.00 €</span>
+            </div>
+            <div class="change-item">
+                <span class="change-label">Ресто в BGN</span>
+                <span class="change-value" id="changeBGN">0.00 лв</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const EXCHANGE_RATE = 1.95583; // 1 EUR = 1.95583 BGN (Bulgaria's fixed rate)
+        
+        function updatePriceReference() {
+            const priceEUR = parseFloat(document.getElementById('price').value);
+            const referenceDiv = document.getElementById('priceReference');
+            
+            if (!isNaN(priceEUR) && priceEUR > 0) {
+                const priceBGN = priceEUR * EXCHANGE_RATE;
+                referenceDiv.textContent = '≈ ' + priceBGN.toFixed(2) + ' лв';
+            } else {
+                referenceDiv.textContent = '';
+            }
+        }
+        
+        function updateCashReference() {
+            const cashBGN = parseFloat(document.getElementById('cashGiven').value);
+            const referenceDiv = document.getElementById('cashReference');
+            
+            if (!isNaN(cashBGN) && cashBGN > 0) {
+                const cashEUR = cashBGN / EXCHANGE_RATE;
+                referenceDiv.textContent = '≈ ' + cashEUR.toFixed(2) + ' €';
+            } else {
+                referenceDiv.textContent = '';
+            }
+        }
+        
+        function calculateChange() {
+            const priceEUR = parseFloat(document.getElementById('price').value);
+            const cashBGN = parseFloat(document.getElementById('cashGiven').value);
+            const errorDiv = document.getElementById('error');
+            const resultDiv = document.getElementById('result');
+            
+            // Clear previous errors
+            errorDiv.classList.remove('show');
+            errorDiv.textContent = '';
+            
+            // Validate inputs
+            if (isNaN(priceEUR) || priceEUR < 0) {
+                showError('Моля, въведете валидна цена в EUR');
+                return;
+            }
+            
+            if (isNaN(cashBGN) || cashBGN < 0) {
+                showError('Моля, въведете валидна сума в BGN');
+                return;
+            }
+            
+            // Convert cash given from BGN to EUR
+            const cashEUR = cashBGN / EXCHANGE_RATE;
+            
+            // Calculate change in EUR
+            const changeEUR = cashEUR - priceEUR;
+            
+            // Check if enough cash was given
+            if (changeEUR < 0) {
+                const neededEUR = Math.abs(changeEUR);
+                const neededBGN = neededEUR * EXCHANGE_RATE;
+                showError('Недостатъчно плащане! Необходими още ' + neededEUR.toFixed(2) + ' EUR (' + neededBGN.toFixed(2) + ' лв)');
+                return;
+            }
+            
+            // Calculate change in BGN
+            const changeBGN = changeEUR * EXCHANGE_RATE;
+            
+            // Display results
+            document.getElementById('changeEUR').textContent = changeEUR.toFixed(2) + ' €';
+            document.getElementById('changeBGN').textContent = changeBGN.toFixed(2) + ' лв';
+            
+            resultDiv.classList.add('show');
+        }
+        
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('show');
+            document.getElementById('result').classList.remove('show');
+        }
+        
+        function resetCalculator() {
+            document.getElementById('price').value = '';
+            document.getElementById('cashGiven').value = '';
+            document.getElementById('priceReference').textContent = '';
+            document.getElementById('cashReference').textContent = '';
+            document.getElementById('error').classList.remove('show');
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('price').focus();
+        }
+        
+        // Allow Enter key to calculate
+        document.getElementById('price').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateChange();
+        });
+        
+        document.getElementById('cashGiven').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateChange();
+        });
+    </script>
+</body>
+</html>
